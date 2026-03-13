@@ -170,6 +170,9 @@ echo "LANGSMITH_DEFAULT_RUN_NAME: $LANGSMITH_DEFAULT_RUN_NAME"
 echo "DEPLOYMENT_PLATFORM: $DEPLOYMENT_PLATFORM"
 echo "EXISTING_EKS_CLUSTER_NAME: $EXISTING_EKS_CLUSTER_NAME"
 echo "EXISTING_VPC_ID: $EXISTING_VPC_ID"
+echo "WEB_SUBNET_IDS: $WEB_SUBNET_IDS"
+echo "APP_SUBNET_IDS: $APP_SUBNET_IDS"
+echo "DB_SUBNET_IDS: $DB_SUBNET_IDS"
 echo "DISABLE_OUTBOUND_NETWORK_ACCESS: $DISABLE_OUTBOUND_NETWORK_ACCESS"
 echo "CREATE_VPC_ENDPOINTS_IN_EXISTING_VPC: $CREATE_VPC_ENDPOINTS_IN_EXISTING_VPC"
 echo "INSTALL_ADD_ONS_IN_EXISTING_EKS_CLUSTER: $INSTALL_ADD_ONS_IN_EXISTING_EKS_CLUSTER"
@@ -310,9 +313,31 @@ fi
 echo "Deploying litellm-terraform-stack"
 cd litellm-terraform-stack
 
+# Convert comma-separated subnet IDs to JSON array format for Terraform
+if [ -n "$WEB_SUBNET_IDS" ]; then
+    WEB_SUBNET_IDS_JSON=$(echo "$WEB_SUBNET_IDS" | awk -F',' '{printf "[" ; for(i=1; i<=NF; i++) {gsub(/^[ \t]+|[ \t]+$/, "", $i); printf "\"%s\"", $i; if(i<NF) printf ","} printf "]"}')
+else
+    WEB_SUBNET_IDS_JSON="[]"
+fi
+
+if [ -n "$APP_SUBNET_IDS" ]; then
+    APP_SUBNET_IDS_JSON=$(echo "$APP_SUBNET_IDS" | awk -F',' '{printf "[" ; for(i=1; i<=NF; i++) {gsub(/^[ \t]+|[ \t]+$/, "", $i); printf "\"%s\"", $i; if(i<NF) printf ","} printf "]"}')
+else
+    APP_SUBNET_IDS_JSON="[]"
+fi
+
+if [ -n "$DB_SUBNET_IDS" ]; then
+    DB_SUBNET_IDS_JSON=$(echo "$DB_SUBNET_IDS" | awk -F',' '{printf "[" ; for(i=1; i<=NF; i++) {gsub(/^[ \t]+|[ \t]+$/, "", $i); printf "\"%s\"", $i; if(i<NF) printf ","} printf "]"}')
+else
+    DB_SUBNET_IDS_JSON="[]"
+fi
+
 export TF_VAR_deployment_platform=$DEPLOYMENT_PLATFORM
 export TF_VAR_name=$MAIN_STACK_NAME
 export TF_VAR_vpc_id=$EXISTING_VPC_ID
+export TF_VAR_web_subnet_ids="$WEB_SUBNET_IDS_JSON"
+export TF_VAR_app_subnet_ids="$APP_SUBNET_IDS_JSON"
+export TF_VAR_db_subnet_ids="$DB_SUBNET_IDS_JSON"
 export TF_VAR_log_bucket_arn=$LOG_BUCKET_ARN
 export TF_VAR_litellm_version=$LITELLM_VERSION
 export TF_VAR_openai_api_key=$OPENAI_API_KEY

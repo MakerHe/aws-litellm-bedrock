@@ -26,6 +26,24 @@ variable "vpc_id" {
   description = "If set, use this VPC instead of creating a new one. Leave empty to create a new VPC."
 }
 
+variable "web_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for ALB (public or private). Required when using existing VPC."
+}
+
+variable "app_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for EKS/ECS nodes (private). Required when using existing VPC."
+}
+
+variable "db_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for RDS and Redis (database tier). Required when using existing VPC."
+}
+
 variable "log_bucket_arn" {
   description = "ARN of the log bucket"
   type        = string

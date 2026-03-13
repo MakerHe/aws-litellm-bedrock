@@ -23,7 +23,7 @@ resource "aws_security_group" "redis_sg" {
 resource "aws_elasticache_subnet_group" "redis_subnet_group" {
   name        = "litellm-redis-subnet-group"
   description = "Subnet group for Redis cluster"
-  subnet_ids  = local.chosen_subnet_ids
+  subnet_ids  = local.db_subnet_ids
 }
 
 #############################################

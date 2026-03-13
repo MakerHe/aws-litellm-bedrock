@@ -20,6 +20,9 @@ module "base" {
   source = "./modules/base"
   name = var.name
   vpc_id = var.vpc_id
+  web_subnet_ids = var.web_subnet_ids
+  app_subnet_ids = var.app_subnet_ids
+  db_subnet_ids = var.db_subnet_ids
   deployment_platform = local.platform
   create_vpc_endpoints_in_existing_vpc = var.create_vpc_endpoints_in_existing_vpc
   disable_outbound_network_access = var.disable_outbound_network_access
@@ -94,8 +97,10 @@ module "ecs_cluster" {
   vcpus = var.vcpus
   cpu_target_utilization_percent = var.cpu_target_utilization_percent
   memory_target_utilization_percent = var.memory_target_utilization_percent
-  private_subnets = module.base.private_subnet_ids
-  public_subnets = module.base.public_subnet_ids
+  private_subnets = module.base.app_subnet_ids
+  public_subnets = module.base.web_subnet_ids
+  web_subnets = module.base.web_subnet_ids
+  app_subnets = module.base.app_subnet_ids
   disable_swagger_page = var.disable_swagger_page
   disable_admin_ui = var.disable_admin_ui
   langfuse_public_key = var.langfuse_public_key

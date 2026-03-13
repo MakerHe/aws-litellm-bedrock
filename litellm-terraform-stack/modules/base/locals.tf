@@ -14,6 +14,11 @@ locals {
 locals {
   creating_new_vpc = length(trimspace(var.vpc_id)) == 0
   final_vpc_id = local.creating_new_vpc ? aws_vpc.new[0].id : data.aws_vpc.existing[0].id
+  
+  # 三层子网架构
+  web_subnet_ids = local.creating_new_vpc ? local.new_public_subnet_ids : var.web_subnet_ids
+  app_subnet_ids = local.creating_new_vpc ? local.new_private_subnet_ids : var.app_subnet_ids
+  db_subnet_ids  = local.creating_new_vpc ? local.new_private_subnet_ids : var.db_subnet_ids
 }
 
 # First get all subnets in the VPC with auto-assign public IP enabled

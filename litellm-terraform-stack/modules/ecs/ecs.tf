@@ -228,7 +228,7 @@ resource "aws_ecs_service" "litellm_service" {
   health_check_grace_period_seconds = 300
 
   network_configuration {
-    subnets          = var.private_subnets
+    subnets          = var.app_subnets
     security_groups  = [aws_security_group.ecs_service_sg.id]
     assign_public_ip = false
   }

@@ -45,7 +45,7 @@ resource "aws_security_group" "db_sg" {
 # Subnet group for the DB
 resource "aws_db_subnet_group" "main" {
   name       = "${var.name}-db-subnet-group"
-  subnet_ids = local.chosen_subnet_ids
+  subnet_ids = local.db_subnet_ids
 }
 
 resource "aws_db_parameter_group" "example_pg" {

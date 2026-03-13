@@ -312,12 +312,22 @@ variable "memory_target_utilization_percent" {
 }
 
 variable "private_subnets" {
-  description = "List of private subnet IDs"
+  description = "List of private subnet IDs (app tier for ECS tasks)"
   type        = list(string)
 }
 
 variable "public_subnets" {
-  description = "List of public subnet IDs"
+  description = "List of public subnet IDs (web tier for ALB)"
+  type        = list(string)
+}
+
+variable "web_subnets" {
+  description = "List of web tier subnet IDs for ALB"
+  type        = list(string)
+}
+
+variable "app_subnets" {
+  description = "List of app tier subnet IDs for ECS tasks"
   type        = list(string)
 }
 

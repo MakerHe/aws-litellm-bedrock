@@ -9,6 +9,24 @@ variable "vpc_id" {
   default     = ""
 }
 
+variable "web_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for ALB (public or private). Required when using existing VPC."
+}
+
+variable "app_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for EKS/ECS nodes (private). Required when using existing VPC."
+}
+
+variable "db_subnet_ids" {
+  type        = list(string)
+  default     = []
+  description = "Subnet IDs for RDS and Redis (database tier). Required when using existing VPC."
+}
+
 variable "ecrLitellmRepository" {
   type        = string
   description = "Name of the LiteLLM ECR repository"

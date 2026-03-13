@@ -5,7 +5,7 @@
 resource "aws_lb" "this" {
   name               = "${var.name}-alb"
   load_balancer_type = "application"
-  subnets            = var.public_load_balancer ? var.public_subnets : var.private_subnets
+  subnets            = var.web_subnets
   # You need to supply a security group for the ALB itself:
   security_groups    = [aws_security_group.alb_sg.id]
   internal           = var.public_load_balancer ? false : true

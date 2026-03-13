@@ -37,6 +37,21 @@ output "EksAlbControllerPrivateEcrRepositoryName" {
   value       = (var.disable_outbound_network_access && var.deployment_platform == "EKS") ? aws_ecr_repository.my_ecr_repository[0].name : ""
 }
 
+output "web_subnet_ids" {
+  description = "List of IDs of web tier subnets (for ALB)"
+  value       = local.web_subnet_ids
+}
+
+output "app_subnet_ids" {
+  description = "List of IDs of app tier subnets (for EKS/ECS nodes)"
+  value       = local.app_subnet_ids
+}
+
+output "db_subnet_ids" {
+  description = "List of IDs of database tier subnets (for RDS/Redis)"
+  value       = local.db_subnet_ids
+}
+
 output "private_subnet_ids" {
   description = "List of IDs of private subnets"
   value = local.creating_new_vpc ? local.new_private_subnet_ids : local.existing_private_subnet_ids

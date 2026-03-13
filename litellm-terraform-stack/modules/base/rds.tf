@@ -48,47 +48,54 @@ resource "aws_db_subnet_group" "main" {
   subnet_ids = local.db_subnet_ids
 }
 
-resource "aws_db_parameter_group" "example_pg" {
-  name   = "rds-postgres-parameter-group"
-  # Update the family to match your PostgreSQL version
-  family = "postgres15"
+resource "aws_rds_cluster_parameter_group" "example_pg" {
+  name   = "aurora-postgres-parameter-group"
+  family = "aurora-postgresql15"
 
-  # Enable logging of all statements
   parameter {
     name  = "log_statement"
     value = "all"
   }
 
-  # Log statements that take longer than 1ms
   parameter {
     name  = "log_min_duration_statement"
     value = "1"
   }
 }
 
-# Database #1: litellm
-resource "aws_db_instance" "database" {
-  identifier                = "${var.name}-litellm-db"
-  engine                    = "postgres"
-  engine_version           = "15" # or "15.x"
-  instance_class            = var.rds_instance_class
-  storage_type              = "gp3"
-  allocated_storage         = var.rds_allocated_storage
-  storage_encrypted         = true
-  db_name                      = "litellm"
-  db_subnet_group_name      = aws_db_subnet_group.main.name
-  vpc_security_group_ids    = [aws_security_group.db_sg.id]
-  username                  = jsondecode(aws_secretsmanager_secret_version.db_secret_main_version.secret_string)["username"]
-  password                  = jsondecode(aws_secretsmanager_secret_version.db_secret_main_version.secret_string)["password"]
-  skip_final_snapshot       = true
-  deletion_protection       = false
-  multi_az = true
-  performance_insights_enabled = true
+# Aurora Serverless v2 Cluster
+resource "aws_rds_cluster" "database" {
+  cluster_identifier      = "${var.name}-litellm-cluster"
+  engine                  = "aurora-postgresql"
+  engine_mode             = "provisioned"
+  # Use latest available version in the region
+  # Common versions: 15.4, 14.9, 13.12
+  database_name           = "litellm"
+  master_username         = jsondecode(aws_secretsmanager_secret_version.db_secret_main_version.secret_string)["username"]
+  master_password         = jsondecode(aws_secretsmanager_secret_version.db_secret_main_version.secret_string)["password"]
+  db_subnet_group_name    = aws_db_subnet_group.main.name
+  vpc_security_group_ids  = [aws_security_group.db_sg.id]
+  skip_final_snapshot     = true
+  deletion_protection     = false
+  storage_encrypted       = true
   enabled_cloudwatch_logs_exports = ["postgresql"]
-  auto_minor_version_upgrade = true
-  monitoring_interval = 60
-  monitoring_role_arn      = aws_iam_role.rds_enhanced_monitoring.arn
-  parameter_group_name = aws_db_parameter_group.example_pg.name
-  copy_tags_to_snapshot     = true
+  
+  serverlessv2_scaling_configuration {
+    min_capacity = 0.5
+    max_capacity = 2
+  }
+  
   apply_immediately = true
+}
+
+resource "aws_rds_cluster_instance" "database" {
+  identifier              = "${var.name}-litellm-instance"
+  cluster_identifier      = aws_rds_cluster.database.id
+  instance_class          = "db.serverless"
+  engine                  = aws_rds_cluster.database.engine
+  # engine_version is inherited from cluster
+  performance_insights_enabled = true
+  monitoring_interval     = 60
+  monitoring_role_arn     = aws_iam_role.rds_enhanced_monitoring.arn
+  apply_immediately       = true
 }

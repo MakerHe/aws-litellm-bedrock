@@ -52,5 +52,5 @@ resource "aws_secretsmanager_secret" "db_url_secret" {
 resource "aws_secretsmanager_secret_version" "db_url_secret_ver" {
   secret_id = aws_secretsmanager_secret.db_url_secret.id
 
-  secret_string = "postgresql://llmproxy:${local.litellm_db_password}@${aws_db_instance.database.endpoint}/litellm"
+  secret_string = "postgresql://llmproxy:${local.litellm_db_password}@${aws_rds_cluster.database.endpoint}/litellm"
 }

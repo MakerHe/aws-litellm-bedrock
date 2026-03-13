@@ -17,32 +17,7 @@ resource "aws_security_group" "redis_sg" {
 }
 
 #############################################
-# REDIS SUBNET GROUP
-#############################################
-
-resource "aws_elasticache_subnet_group" "redis_subnet_group" {
-  name        = "litellm-redis-subnet-group"
-  description = "Subnet group for Redis cluster"
-  subnet_ids  = local.db_subnet_ids
-}
-
-#############################################
-# REDIS PARAMETER GROUP
-#############################################
-
-resource "aws_elasticache_parameter_group" "redis_parameter_group" {
-  name               = "${var.name}-redis-parameter-group"
-  family             = "redis7"
-  description        = "Redis parameter group"
-  parameter {
-    name  = "timeout" 
-    value = "0"
-  }
-  # Add additional parameters if desired.
-}
-
-#############################################
-# REDIS REPLICATION GROUP
+# ELASTICACHE SERVERLESS
 #############################################
 
 # Random passwords
@@ -51,27 +26,24 @@ resource "random_password" "redis_password_main" {
   special = false
 }
 
-resource "aws_elasticache_replication_group" "redis" {
-  replication_group_id          = "${var.name}-redis"
-  description = "redis"
-  engine                        = "redis"
-  engine_version                = "7.1"
-  node_type = var.redis_node_type
-  num_cache_clusters = var.redis_num_cache_clusters
-  automatic_failover_enabled    = true
-  parameter_group_name = aws_elasticache_parameter_group.redis_parameter_group.name
-  subnet_group_name             = aws_elasticache_subnet_group.redis_subnet_group.name
-  security_group_ids            = [aws_security_group.redis_sg.id]
-  port                          = 6379
-  multi_az_enabled = true
-  at_rest_encryption_enabled    = true
-  transit_encryption_enabled    = true
-  transit_encryption_mode      = "required"
-  auth_token = random_password.redis_password_main.result
-  auth_token_update_strategy = "SET"
-
-  depends_on = [
-    aws_elasticache_subnet_group.redis_subnet_group,
-    aws_elasticache_parameter_group.redis_parameter_group
-  ]
+resource "aws_elasticache_serverless_cache" "redis" {
+  engine = "redis"
+  name   = "${var.name}-redis-serverless"
+  
+  cache_usage_limits {
+    data_storage {
+      maximum = 10
+      unit    = "GB"
+    }
+    ecpu_per_second {
+      maximum = 5000
+    }
+  }
+  
+  daily_snapshot_time      = "09:00"
+  description              = "Redis serverless cache for LiteLLM"
+  major_engine_version     = "7"
+  snapshot_retention_limit = 1
+  security_group_ids       = [aws_security_group.redis_sg.id]
+  subnet_ids               = local.db_subnet_ids
 }

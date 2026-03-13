@@ -3,7 +3,7 @@
 #############################################
 output "RdsLitellmHostname" {
   description = "The hostname of the LiteLLM RDS instance"
-  value       = aws_db_instance.database.endpoint
+  value       = aws_rds_cluster.database.endpoint
 }
 
 output "RdsLitellmSecretArn" {
@@ -13,7 +13,7 @@ output "RdsLitellmSecretArn" {
 
 output "RedisHostName" {
   description = "The hostname of the Redis cluster"
-  value       = aws_elasticache_replication_group.redis.primary_endpoint_address
+  value       = aws_elasticache_serverless_cache.redis.endpoint[0].address
 }
 
 output "RdsSecurityGroupId" {
@@ -106,12 +106,12 @@ output "DatabaseUrlSecretArn" {
 
 output "RedisUrl" {
   description = "The Redis connection URL"
-  value       = "rediss://${aws_elasticache_replication_group.redis.primary_endpoint_address}:6379"
+  value       = "rediss://${aws_elasticache_serverless_cache.redis.endpoint[0].address}:6379"
 }
 
 output "RedisHost" {
   description = "The Redis host name"
-  value       = aws_elasticache_replication_group.redis.primary_endpoint_address
+  value       = aws_elasticache_serverless_cache.redis.endpoint[0].address
 }
 
 output "RedisPort" {
@@ -135,7 +135,7 @@ output "DbSecurityGroupId" {
 }
 
 output "database_url" {
-  value = "postgresql://llmproxy:${local.litellm_db_password}@${aws_db_instance.database.endpoint}/litellm"
+  value = "postgresql://llmproxy:${local.litellm_db_password}@${aws_rds_cluster.database.endpoint}/litellm"
 }
 
 output "litellm_master_key" {
